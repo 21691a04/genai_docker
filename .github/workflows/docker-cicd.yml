@@ -1,4 +1,4 @@
-name: Docker CI
+name: Docker CI/CD
 
 on:
   push:
@@ -9,6 +9,7 @@ permissions:
   packages: write
 
 jobs:
+  # CI: Build and push the Docker image
   build-and-push:
     runs-on: ubuntu-latest
 
@@ -31,3 +32,18 @@ jobs:
           tags: |
             ghcr.io/21691a04/genai_docker:latest
             ghcr.io/21691a04/genai_docker:${{ github.sha }}
+
+  # CD: Ring Azure's webhook doorbell so it pulls the new image
+  deploy:
+    needs: build-and-push
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Trigger Azure container update
+        run: |
+          response=$(curl -s -o /dev/null -w "%{http_code}" -X POST "${{ secrets.AZURE_APP_WEBHOOK_URL }}")
+          echo "Azure webhook HTTP status: $response"
+          if [ "$response" -ne 200 ] && [ "$response" -ne 202 ] && [ "$response" -ne 204 ]; then
+            echo "Webhook failed!"
+            exit 1
+          fi

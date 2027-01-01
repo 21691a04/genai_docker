@@ -26,7 +26,7 @@ class ChatRequest(BaseModel):
 # Health endpoint
 @app.get("/health")
 def health():
-    return {"status": "Backend1 is running"}
+    return {"status": "Backend2 is running"}
 
 
 # Chat endpoint
