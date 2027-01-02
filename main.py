@@ -26,7 +26,7 @@ class ChatRequest(BaseModel):
 # Health endpoint
 @app.get("/health")
 def health():
-    return {"status": "Backend2 is running"}
+    return {"status": "Running from Azure Container Registry!"}
 
 
 # Chat endpoint
